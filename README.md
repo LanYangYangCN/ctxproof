@@ -14,7 +14,7 @@ Agent 上下文被压缩后，摘要会丢掉原始转录里的约束、决策�
 ## 安装
 
 ```bash
-git clone https://github.com/ranqincheng/ctxproof.git
+git clone https://github.com/LanYangYangCN/ctxproof.git
 cd ctxproof
 npm test          # 62 个用例
 ```
