@@ -397,6 +397,24 @@ export function extractFacts(events, opts = {}) {
       const isToolOut = seg.kind === 'toolResult';
       if (isToolOut && !includeToolOutput) continue;
 
+      // 工具结果标记为错误时，**整段**算一条错误事实。
+      // 为什么不在句子循环里逐句抽：一次工具失败是一个事件，
+      // 逐句抽会把一条 stack trace 拆成几十条「错误事实」——
+      // 既虚增错误计数，也让每条都失去上下文（只剩 "at Foo.java:12"）。
+      // 审计的最小可判定单位是「一次工具失败」。
+      if (isToolOut && seg.isError) {
+        const raw = seg.text.trim();
+        if (raw.length >= 8) {
+          push(makeFact({
+            kind: 'error',
+            raw: raw.slice(0, 400),
+            line: ev.line,
+            span: { start: 0, end: seg.text.length },
+            reason: ['工具返回错误'],
+          }));
+        }
+      }
+
       const sentences = splitSentences(seg.text);
 
       for (const sent of sentences) {
@@ -448,15 +466,8 @@ export function extractFacts(events, opts = {}) {
         //    只认「明确的失败信号」：FAIL/Error:/Exception/panic/errno 等。
         //    仅仅出现 "error" 这个标识符（如 useState<string | null>(null)
         //    里的变量名 error）不算错误 —— 否则代码行会被大量误判。
-        if (isToolOut && seg.isError) {
-          push(makeFact({
-            kind: 'error',
-            raw,
-            line: ev.line,
-            span: { start: sent.start, end: sent.end },
-            reason: ['工具返回错误'],
-          }));
-        } else if (!isToolOut && STRONG_ERROR_RE.test(raw)) {
+        //    工具输出的错误已在段级统一抽取（见上），这里只管非工具输出。
+        if (!isToolOut && STRONG_ERROR_RE.test(raw)) {
           push(makeFact({
             kind: 'error',
             raw: raw.slice(0, 400),

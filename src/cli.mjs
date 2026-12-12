@@ -124,7 +124,7 @@ function runPlan(opts) {
         weight: f.weight,
         line: f.line,
         text: f.text,
-        reason: f.reason,
+        reasons: f.reasons,
       })),
     };
     process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
@@ -150,7 +150,7 @@ function runPlan(opts) {
     lines.push(`  【${KIND_LABEL[kind]}】${list.length} 条`);
     for (const f of list) {
       const flag = f.weight === 'critical' ? '●' : f.weight === 'high' ? '○' : '·';
-      lines.push(`    ${flag} ${f.id}  行 ${String(f.line).padStart(4)}  ${truncate(f.text, 88)}`);
+      lines.push(`    ${flag} ${f.factId}  行 ${String(f.line).padStart(4)}  ${truncate(f.text, 88)}`);
     }
     lines.push('');
   }
