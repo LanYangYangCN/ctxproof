@@ -1,6 +1,6 @@
 {
   "name": "ctxproof",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "上下文压缩保真度审计器 —— 回答「这次压缩丢了什么、丢了会不会坏、怎么用最小代价补回来」",
   "type": "module",
   "main": "src/index.mjs",
@@ -13,6 +13,7 @@
   "scripts": {
     "test": "node --test",
     "demo": "node examples/demo.mjs",
+    "check:readme": "node scripts/check-readme-commands.mjs",
     "lint": "node --check src/index.mjs && node --check src/cli.mjs && node --check src/analyzer.mjs && node --check src/survival.mjs && node --check src/facts.mjs && node --check src/report.mjs && node --check src/text.mjs && node --check src/transcript.mjs"
   },
   "keywords": [
